@@ -179,8 +179,13 @@
 
 <script src="/datepicker.js"></script>
 <script>
-  if (!localStorage.getItem('currentUser')) {
+  const user = JSON.parse(localStorage.getItem('currentUser') || '{}');
+  if (!user.phone) {
     window.location.href = '/login.html';
+  }
+  if (user.role === 'manager') {
+    alert('Manager role-এ Dashboard access নেই। Main page-এ যান।');
+    window.location.href = '/';
   }
 
   function logout() {

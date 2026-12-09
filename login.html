@@ -93,6 +93,7 @@
       e.preventDefault();
       const phone = document.getElementById('phone').value.trim();
       const password = document.getElementById('password').value;
+      const role = document.getElementById('role').value;
       const error = document.getElementById('error');
       error.textContent = '';
 
@@ -109,20 +110,21 @@
           error.textContent = 'Phone বা password ভুল।';
           return;
         }
-        localStorage.setItem('currentUser', JSON.stringify({ phone, name: users[phone].name }));
+        localStorage.setItem('currentUser', JSON.stringify({ phone, name: users[phone].name, role: users[phone].role }));
         window.location.href = '/';
       } else {
         if (users[phone]) {
           error.textContent = 'এই phone number ইতিমধ্যেই আছে।';
           return;
         }
-        users[phone] = { hash: passwordHash, name: 'User' };
+        users[phone] = { hash: passwordHash, name: 'User', role };
         saveUsers(users);
         error.textContent = 'Account created! Login now.';
         isLogin = true;
         document.getElementById('title').textContent = 'Login';
         document.getElementById('submitBtn').textContent = 'Login';
         document.getElementById('toggleMode').textContent = 'একাউন্ট আছে? Login';
+        document.getElementById('role').parentElement.style.display = 'none';
       }
     });
   </script>
