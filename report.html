@@ -151,6 +151,7 @@
       <a href="/dashboard.html">ড্যাশবোর্ড</a>
       <a href="/report.html" class="active">রিপোর্ট</a>
       <button type="button" id="printBtn" class="nav-btn">Print / Download</button>
+      <button type="button" id="logoutBtn" class="nav-btn">Logout</button>
     </div>
   </div>
 </header>
@@ -174,6 +175,15 @@
 
 <script src="/datepicker.js"></script>
 <script>
+  if (!localStorage.getItem('currentUser')) {
+    window.location.href = '/login.html';
+  }
+
+  function logout() {
+    localStorage.removeItem('currentUser');
+    window.location.href = '/login.html';
+  }
+
   const API_URL = 'https://br-soft-leaf-bdmz7l8d-goruapi.compute.c-8.us-east-2.aws.neon.tech';
   const $ = id => document.getElementById(id);
 
@@ -276,6 +286,8 @@
   $('printBtn').addEventListener('click', () => {
     window.print();
   });
+
+  $('logoutBtn').addEventListener('click', logout);
 
   loadData();
 </script>

@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Login — গরুর ওজনের হিসাব</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #16a34a; --primary-dark: #15803d; --bg: #f1f5f2;
+      --card: #ffffff; --border: #e6ece8; --radius: 16px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 0; min-height: 100vh;
+      background: linear-gradient(180deg, #e9f6ee 0%, var(--bg) 32%);
+      color: #16211b; font-family: 'Hind Siliguri', Arial, sans-serif;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .card {
+      background: var(--card); padding: 28px; max-width: 400px; width: 100%;
+      border-radius: var(--radius); border: 1px solid var(--border);
+      box-shadow: 0 1px 3px rgba(16,40,28,.05), 0 10px 28px -14px rgba(16,40,28,.18);
+    }
+    h1 { font-size: 22px; margin: 0 0 8px; color: var(--primary-dark); text-align: center; }
+    .logo { display: block; margin: 0 auto 16px; height: 60px; object-fit: contain; }
+    label { display: block; margin: 14px 0 6px; font-weight: 600; font-size: 14px; }
+    input {
+      width: 100%; padding: 11px 14px; font-size: 15px;
+      border: 1px solid #d6ded9; border-radius: 10px; background: #fbfdfc;
+    }
+    input:focus { outline: none; border-color: var(--primary); }
+    button {
+      width: 100%; padding: 12px; font-size: 15px; font-weight: 600;
+      border: 0; border-radius: 10px; background: var(--primary); color: #fff;
+      cursor: pointer; margin-top: 16px;
+    }
+    button:hover { background: var(--primary-dark); }
+    .switch { text-align: center; margin-top: 16px; font-size: 14px; }
+    .switch a { color: var(--primary); text-decoration: none; }
+    .error { color: #dc2626; font-size: 13px; margin-top: 8px; text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <img src="/logo.png" alt="SHAHNAZ AGRO" class="logo" onerror="this.style.display='none'">
+    <h1 id="title">Login</h1>
+    <form id="authForm">
+      <label>Phone Number</label>
+      <input id="phone" type="tel" placeholder="+8801XXXXXXXXX" required>
+      <label>Password</label>
+      <input id="password" type="password" placeholder="••••••••" required>
+      <button type="submit" id="submitBtn">Login</button>
+      <p class="error" id="error"></p>
+    </form>
+    <p class="switch">
+      <a href="#" id="toggleMode">একাউন্ট নেই? Sign up</a>
+    </p>
+  </div>
+  <script>
+    // Simple localStorage-based auth (demo)
+    function hash(str) {
+      let hash = 0;
+      for (let i = 0; i < str.length; i++) {
+        const char = str.charCodeAt(i);
+        hash = ((hash << 5) - hash) + char;
+        hash = hash & hash;
+      }
+      return hash.toString(16);
+    }
+
+    function getUsers() {
+      return JSON.parse(localStorage.getItem('users') || '{}');
+    }
+
+    function saveUsers(users) {
+      localStorage.setItem('users', JSON.stringify(users));
+    }
+
+    let isLogin = true;
+
+    document.getElementById('toggleMode').addEventListener('click', e => {
+      e.preventDefault();
+      isLogin = !isLogin;
+      document.getElementById('title').textContent = isLogin ? 'Login' : 'Sign Up';
+      document.getElementById('submitBtn').textContent = isLogin ? 'Login' : 'Sign Up';
+      document.getElementById('toggleMode').textContent = isLogin ? 'একাউন্ট নেই? Sign up' : 'একাউন্ট আছে? Login';
+    });
+
+    document.getElementById('authForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const phone = document.getElementById('phone').value.trim();
+      const password = document.getElementById('password').value;
+      const error = document.getElementById('error');
+      error.textContent = '';
+
+      if (!phone || !password) {
+        error.textContent = 'Phone এবং password দাও।';
+        return;
+      }
+
+      const users = getUsers();
+      const passwordHash = hash(password);
+
+      if (isLogin) {
+        if (!users[phone] || users[phone].hash !== passwordHash) {
+          error.textContent = 'Phone বা password ভুল।';
+          return;
+        }
+        localStorage.setItem('currentUser', JSON.stringify({ phone, name: users[phone].name }));
+        window.location.href = '/';
+      } else {
+        if (users[phone]) {
+          error.textContent = 'এই phone number ইতিমধ্যেই আছে।';
+          return;
+        }
+        users[phone] = { hash: passwordHash, name: 'User' };
+        saveUsers(users);
+        error.textContent = 'Account created! Login now.';
+        isLogin = true;
+        document.getElementById('title').textContent = 'Login';
+        document.getElementById('submitBtn').textContent = 'Login';
+        document.getElementById('toggleMode').textContent = 'একাউন্ট আছে? Login';
+      }
+    });
+  </script>
+</body>
+</html>
