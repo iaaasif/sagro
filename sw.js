@@ -1,4 +1,4 @@
-const CACHE_NAME = 'goru-ojon-v18';
+const CACHE_NAME = 'goru-ojon-v19';
 const urlsToCache = [
   '/',
   '/index.html',
