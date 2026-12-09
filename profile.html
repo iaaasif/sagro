@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Profile — গরুর ওজনের হিসাব</title>
+  <meta name="theme-color" content="#16834b">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/datepicker.css">
+  <style>
+    :root {
+      --primary: #16a34a; --primary-dark: #15803d; --primary-soft: #e7f6ec;
+      --ink: #16211b; --muted: #6b7a72; --bg: #f1f5f2;
+      --card: #ffffff; --border: #e6ece8; --radius: 16px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 0 20px 48px;
+      background: linear-gradient(180deg, #e9f6ee 0%, var(--bg) 32%);
+      color: var(--ink); font-family: 'Hind Siliguri', Arial, sans-serif;
+    }
+    .app-header {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(255, 255, 255, .82);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .header-inner {
+      max-width: 850px; margin: auto; padding: 8px 0;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; flex-wrap: wrap;
+    }
+    .brand { font-size: 21px; font-weight: 700; color: var(--primary-dark); line-height: 1.2; display: flex; align-items: center; gap: 8px; }
+    .brand-logo { height: 60px; width: auto; object-fit: contain; }
+    .nav-links { display: flex; gap: 8px; flex-wrap: wrap; }
+    .nav-links a {
+      display: inline-block; padding: 8px 18px; font-size: 14px;
+      border-radius: 999px; text-decoration: none;
+      background: #fff; color: var(--primary-dark);
+      border: 1px solid #cfe3d6; transition: background .15s;
+    }
+    .nav-links a:hover { background: var(--primary-soft); }
+    .nav-links a.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    main { max-width: 850px; margin: auto; padding-top: 10px; }
+    h1 { font-size: 24px; margin-bottom: 4px; }
+    .card {
+      background: var(--card); padding: 20px; margin: 16px 0;
+      border-radius: var(--radius); border: 1px solid var(--border);
+      box-shadow: 0 1px 3px rgba(16, 40, 28, .05), 0 10px 28px -14px rgba(16, 40, 28, .18);
+    }
+    label { display: block; margin: 14px 0 6px; font-weight: 600; font-size: 14px; color: #33413a; }
+    input {
+      width: 100%; padding: 11px 14px; font-size: 15px;
+      border: 1px solid #d6ded9; border-radius: 10px; background: #fbfdfc;
+    }
+    input:focus { outline: none; border-color: var(--primary); }
+    button {
+      width: auto; padding: 10px 20px; font-size: 14px; font-weight: 600;
+      border: 0; border-radius: 10px; background: var(--primary); color: #fff;
+      cursor: pointer;
+    }
+    button:hover { background: var(--primary-dark); }
+    button.secondary { background: #fff; color: var(--muted); border: 1px solid #d6ded9; }
+    button.secondary:hover { background: var(--f5f5f5; }
+    .info-row { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--border); }
+    .info-label { color: var(--muted); font-size: 14px; }
+    .info-value { font-weight: 600; font-size: 15px; }
+    .avatar-preview {
+      width: 80px; height: 80px; border-radius: 50%; background: var(--primary);
+      color: #fff; display: flex; align-items: center; justify-content: center;
+      font-size: 32px; font-weight: 700; margin: 0 auto 20px;
+    }
+    .error { color: #dc2626; font-size: 13px; margin-top: 8px; }
+    .success { color: #16a34a; font-size: 13px; margin-top: 8px; }
+    @media (max-width: 520px) {
+      body { padding: 0 12px 32px; }
+      .card { padding: 16px; }
+      .brand { font-size: 18px; }
+      .brand-logo { height: 48px; }
+    }
+  </style>
+</head>
+<body>
+<header class="app-header">
+  <div class="header-inner">
+    <div class="brand">
+      <img src="/logo.png" alt="SHAHNAZ AGRO" class="brand-logo" onerror="this.style.display='none'">
+    </div>
+    <nav class="nav-links">
+      <a href="/">মূল পেজ</a>
+      <a href="/dashboard.html">ড্যাশবোর্ড</a>
+      <a href="/report.html">রিপোর্ট</a>
+      <a href="/profile.html" class="active">Profile</a>
+    </nav>
+  </div>
+</header>
+<main>
+  <h1>Profile</h1>
+
+  <section class="card">
+    <div class="avatar-preview" id="avatarPreview">U</div>
+    <div class="info-row">
+      <span class="info-label">Name</span>
+      <span class="info-value" id="userName">User</span>
+    </div>
+    <div class="info-row">
+      <span class="info-label">Phone</span>
+      <span class="info-value" id="userPhone">—</span>
+    </div>
+    <div class="info-row">
+      <span class="info-label">Role</span>
+      <span class="info-value" id="userRole">—</span>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Change Password</h2>
+    <label>Current Password</label>
+    <input id="currentPassword" type="password" placeholder="বর্তমান password">
+    <label>New Password</label>
+    <input id="newPassword" type="password" placeholder="নতুন password">
+    <label>Confirm Password</label>
+    <input id="confirmPassword" type="password" placeholder="নতুন password আবার লিখুন">
+    <button id="changePasswordBtn">Change Password</button>
+    <p class="error" id="passwordError"></p>
+    <p class="success" id="passwordSuccess"></p>
+  </section>
+</main>
+
+<script>
+  function hash(str) {
+    let hash = 0;
+    for (let i = 0; i < str.length; i++) {
+      const char = str.charCodeAt(i);
+      hash = ((hash << 5) - hash) + char;
+      hash = hash & hash;
+    }
+    return hash.toString(16);
+  }
+
+  function getUsers() {
+    return JSON.parse(localStorage.getItem('users') || '{}');
+  }
+
+  function saveUsers(users) {
+    localStorage.setItem('users', JSON.stringify(users));
+  }
+
+  function logout() {
+    localStorage.removeItem('currentUser');
+    window.location.href = '/login.html';
+  }
+
+  const user = JSON.parse(localStorage.getItem('currentUser') || '{}');
+  if (!user.phone) {
+    window.location.href = '/login.html';
+  }
+
+  // Display user info
+  document.getElementById('userName').textContent = user.name || 'User';
+  document.getElementById('userPhone').textContent = user.phone || '—';
+  document.getElementById('userRole').textContent = user.role === 'admin' ? 'Admin' : 'Manager';
+  document.getElementById('avatarPreview').textContent = (user.name || 'U').charAt(0).toUpperCase();
+
+  // Change password
+  document.getElementById('changePassword').addEventListener('click', () => {
+    const current = document.getElementById('currentPassword').value;
+    const newPass = document.getElementById('newPassword').value;
+    const confirm = document.getElementById('confirmPassword').value;
+    const error = document.getElementById('passwordError');
+    const success = document.getElementById('passwordSuccess');
+    error.textContent = '';
+    success.textContent = '';
+
+    if (!current || !newPass || !confirm) {
+      error.textContent = 'সব ফিল্ড পূরণ করুন।';
+      return;
+    }
+    if (newPass !== confirm) {
+      error.textContent = 'New password এববার match করে না।';
+      return;
+    }
+    if (newPass.length < 6) {
+      error.textContent = 'Password কমপতে ৬ অক্ষর হতে হবে।';
+      return;
+    }
+
+    const users = getUsers();
+    const currentHash = hash(current);
+    if (users[user.phone].hash !== currentHash) {
+      error.textContent = 'Current password ভুল।';
+      return;
+    }
+
+    const newHash = hash(newPass);
+    users[user.phone].hash = newHash;
+    saveUsers(users);
+    success.textContent = 'Password changed successfully!';
+    document.getElementById('currentPassword').value = '';
+    document.getElementById('newPassword').value = '';
+    document.getElementById('confirmPassword').value = '';
+  });
+</script>
+</body>
+</html>
