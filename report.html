@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>রিপোর্ট — গরুর ওজনের হিসাব</title>
+  <meta name="theme-color" content="#16834b">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="apple-touch-icon" href="/icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/datepicker.css">
+  <style>
+    :root {
+      --primary: #16a34a; --primary-dark: #15803d; --primary-soft: #e7f6ec;
+      --ink: #16211b; --muted: #6b7a72; --bg: #f1f5f2;
+      --card: #ffffff; --border: #e6ece8;
+      --danger: #dc2626; --warn: #b45309; --ok: #16a34a;
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 0 20px 48px;
+      background: linear-gradient(180deg, #e9f6ee 0%, var(--bg) 32%);
+      color: var(--ink);
+      font-family: 'Hind Siliguri', 'Segoe UI', Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .app-header {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(255, 255, 255, .82);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .header-inner {
+      max-width: 850px; margin: auto; padding: 8px 0;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; flex-wrap: wrap;
+    }
+    .brand { font-size: 21px; font-weight: 700; color: var(--primary-dark); line-height: 1.2; display: flex; align-items: center; gap: 8px; }
+    .brand-logo { height: 60px; width: auto; object-fit: contain; }
+    .brand span { display: flex; flex-direction: column; }
+    .brand small { display: block; font-size: 12px; font-weight: 500; color: var(--muted); }
+    .nav-links { display: flex; gap: 8px; flex-wrap: wrap; }
+    .nav-links a {
+      display: inline-block; padding: 8px 18px; font-size: 14px;
+      border-radius: 999px; text-decoration: none;
+      background: #fff; color: var(--primary-dark);
+      border: 1px solid #cfe3d6; transition: background .15s;
+    }
+    .nav-links a:hover { background: var(--primary-soft); }
+    .nav-links a.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .nav-btn {
+      padding: 8px 18px; font-size: 14px; border-radius: 999px;
+      background: var(--primary); color: #fff; border: 1px solid var(--primary);
+      cursor: pointer; font-family: inherit; font-weight: 600;
+      box-shadow: 0 2px 6px rgba(22, 163, 74, .28);
+      transition: background .15s, transform .05s;
+    }
+    .nav-btn:hover { background: var(--primary-dark); transform: translateY(-1px); border-color: var(--primary-dark); }
+    main { max-width: 850px; margin: auto; padding-top: 10px; }
+    h1 { font-size: 24px; margin-bottom: 4px; }
+    h2 { font-size: 17px; margin: 0 0 4px; color: var(--ink); }
+    .card {
+      background: var(--card); padding: 20px; margin: 16px 0;
+      border-radius: var(--radius); border: 1px solid var(--border);
+      box-shadow: 0 1px 3px rgba(16, 40, 28, .05), 0 10px 28px -14px rgba(16, 40, 28, .18);
+    }
+    .muted { color: var(--muted); font-size: 14px; }
+    .table-wrap {
+      overflow-x: auto; margin-top: 10px;
+      border: 1px solid var(--border); border-radius: 10px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th {
+      background: #f6faf7; color: #3c4a43; font-weight: 600;
+      text-align: left; padding: 11px 14px; white-space: nowrap;
+      border-bottom: 1px solid var(--border);
+    }
+    td { padding: 11px 14px; border-bottom: 1px solid #eef2ef; }
+    tbody tr { transition: background .12s; }
+    tbody tr:hover { background: #f7fbf8; }
+    tbody tr:last-child td { border-bottom: 0; }
+    .diff-pos { color: var(--ok); font-weight: 600; }
+    .diff-neg { color: var(--warn); font-weight: 600; }
+    .print-logo { display: none; }
+    input[type="date"] {
+      width: auto; padding: 9px 14px; font-size: 15px;
+      border: 1px solid #d6ded9; border-radius: 10px; background: #fbfdfc;
+      font-family: inherit;
+    }
+    input[type="date"]:focus {
+      outline: none; border-color: var(--primary); background: #fff;
+      box-shadow: 0 0 0 3px rgba(22, 163, 74, .15);
+    }
+    label { display: block; margin: 14px 0 6px; font-weight: 600; font-size: 14px; color: #33413a; }
+    @media (max-width: 520px) {
+      body { padding: 0 12px 32px; }
+      .card { padding: 16px; }
+      .brand { font-size: 18px; }
+      .brand-logo { height: 48px; }
+    }
+
+    @media print {
+      body {
+        background: #fff; padding: 0;
+        color: #000; font-family: 'Hind Siliguri', Arial, sans-serif;
+      }
+      .app-header, .nav-links, #reportDate, label[for="reportDate"], #reportNote {
+        display: none !important;
+      }
+      main { max-width: 100%; padding: 0; }
+      .card {
+        border: none; box-shadow: none; padding: 20px; margin: 0;
+      }
+      h1 {
+        font-size: 20px; margin: 0 0 16px; color: #16834b;
+        display: flex; align-items: center; gap: 24px;
+      }
+      .print-logo {
+        display: block; width: 160px; height: 160px; object-fit: contain;
+      }
+      .card > p { font-size: 13px; color: #444; margin: 0 0 16px; }
+      .table-wrap {
+        border: 1px solid #16a34a; border-radius: 8px; overflow: visible;
+      }
+      table { font-size: 13px; }
+      th {
+        background: #16a34a !important; color: #fff !important;
+        border: 1px solid #15803d; padding: 10px 12px;
+        -webkit-print-color-adjust: exact; print-color-adjust: exact;
+      }
+      td { border: 1px solid #e6ece8; padding: 10px 12px; }
+      tbody tr:nth-child(even) { background: #f7fbf8 !important; }
+      tbody tr:hover { background: none !important; }
+      .diff-pos { color: #16a34a !important; font-weight: 700; }
+      .diff-neg { color: #dc2626 !important; font-weight: 700; }
+      @page { margin: 10mm; size: A4 portrait; }
+    }
+  </style>
+</head>
+<body>
+<header class="app-header">
+  <div class="header-inner">
+    <div class="brand">
+      <img src="/logo.png" alt="SHAHNAZ AGRO" class="brand-logo" onerror="this.style.display='none'">
+    </div>
+    <div class="nav-links">
+      <a href="/">মূল পেজ</a>
+      <a href="/dashboard.html">ড্যাশবোর্ড</a>
+      <a href="/report.html" class="active">রিপোর্ট</a>
+      <button type="button" id="printBtn" class="nav-btn">Print / Download</button>
+    </div>
+  </div>
+</header>
+<main>
+  <h1>ওজন রিপোর্ট</h1>
+  <img src="/logo.png" alt="SHAHNAZ AGRO" class="print-logo">
+  <p class="muted">সর্বশেষ ওজনের তুলনায় নির্বাচিত দিনের পার্থক্য।</p>
+
+  <section class="card">
+    <label for="reportDate" class="muted">তারিখ বেছে নাও</label>
+    <input id="reportDate" type="date">
+    <p class="muted" id="reportNote" style="margin-top:10px"></p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>SL</th><th>ID No</th><th>সর্বশেষ ওজন</th><th id="todayHeader">আজকের ওজন</th><th>পার্থক্য</th></tr></thead>
+        <tbody id="reportRows"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<script src="/datepicker.js"></script>
+<script>
+  const API_URL = 'https://br-soft-leaf-bdmz7l8d-goruapi.compute.c-8.us-east-2.aws.neon.tech';
+  const $ = id => document.getElementById(id);
+
+  let allData = { ids: [], perAnimal: [] };
+
+  function todayLocal() {
+    const now = new Date();
+    return now.getFullYear() + '-' +
+      String(now.getMonth() + 1).padStart(2, '0') + '-' +
+      String(now.getDate()).padStart(2, '0');
+  }
+
+  function fmtDate(iso) {
+    return iso ? iso.slice(0, 10) : '';
+  }
+
+  async function loadData() {
+    try {
+      const animalsRes = await fetch(`${API_URL}/animals`);
+      const animals = await animalsRes.json();
+      const ids = animals.map(a => a.id).sort((a, b) => a.localeCompare(b));
+
+      const perAnimal = [];
+      for (const id of ids) {
+        const res = await fetch(`${API_URL}/animals/${id}/weights`);
+        const rows = await res.json();
+        perAnimal.push({
+          id,
+          recs: rows.map(r => ({
+            weight: r.weight,
+            date: r.record_date,
+            savedAt: r.saved_at
+          }))
+        });
+      }
+      allData = { ids, perAnimal };
+      renderReport();
+    } catch (err) {
+      console.error('Failed to load report:', err);
+      $('reportNote').textContent = 'ডেটা লোড করা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করো।';
+    }
+  }
+
+  function renderReport() {
+    const date = $('reportDate').value || todayLocal();
+    const isToday = date === todayLocal();
+    $('todayHeader').textContent = isToday ? 'আজকের ওজন' : 'ওজন (' + date + ')';
+
+    const body = $('reportRows');
+    body.replaceChildren();
+
+    let todayCount = 0;
+    const rows = [];
+
+    allData.perAnimal.forEach(({ id, recs }) => {
+      const sorted = recs.slice().sort((a, b) =>
+        a.date.localeCompare(b.date) || String(a.savedAt || '').localeCompare(String(b.savedAt || '')));
+
+      const todayRec = sorted.find(r => fmtDate(r.date) === date);
+      const prevRec = sorted.filter(r => fmtDate(r.date) < date).pop();
+
+      if (!todayRec) return; // Skip if no weight on selected date
+      todayCount++;
+      rows.push({ id, prevRec, todayRec });
+    });
+
+    $('reportNote').textContent =
+      `${date} তারিখে ${todayCount}টি গরুর ওজন নেওয়া হয়েছে — মোট ${rows.length}টি ID।`;
+
+    rows.forEach(({ id, prevRec, todayRec }, index) => {
+      const tr = document.createElement('tr');
+      const diff = todayRec && prevRec
+        ? Number(todayRec.weight) - Number(prevRec.weight)
+        : null;
+
+      const cells = [
+        String(index + 1),
+        id,
+        prevRec ? prevRec.weight + ' (' + fmtDate(prevRec.date) + ')' : '—',
+        todayRec ? todayRec.weight : '—',
+        diff === null ? '—' : (diff > 0 ? '+' : '') + diff.toFixed(1)
+      ];
+
+      cells.forEach((text, i) => {
+        const td = document.createElement('td');
+        td.textContent = text;
+        if (i === 4 && diff !== null && diff !== 0) {
+          td.className = diff > 0 ? 'diff-pos' : 'diff-neg';
+        }
+        tr.appendChild(td);
+      });
+      body.appendChild(tr);
+    });
+  }
+
+  $('reportDate').value = todayLocal();
+  attachDatePicker($('reportDate'));
+  $('reportDate').addEventListener('change', renderReport);
+
+  $('printBtn').addEventListener('click', () => {
+    window.print();
+  });
+
+  loadData();
+</script>
+</body>
+</html>

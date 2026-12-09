@@ -1,0 +1,756 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>গরুর ওজনের হিসাব</title>
+  <meta name="theme-color" content="#16834b">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="গরুর ওজন">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="apple-touch-icon" href="/icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/datepicker.css">
+  <style>
+    :root {
+      --primary: #16a34a; --primary-dark: #15803d; --primary-soft: #e7f6ec;
+      --ink: #16211b; --muted: #6b7a72; --bg: #f1f5f2;
+      --card: #ffffff; --border: #e6ece8;
+      --danger: #dc2626; --warn: #b45309; --ok: #16a34a;
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 0 20px 48px;
+      background: linear-gradient(180deg, #e9f6ee 0%, var(--bg) 32%);
+      color: var(--ink);
+      font-family: 'Hind Siliguri', 'Segoe UI', Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .app-header {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(255, 255, 255, .82);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .header-inner {
+      max-width: 850px; margin: auto; padding: 8px 0;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; flex-wrap: wrap;
+    }
+    .brand { font-size: 21px; font-weight: 700; color: var(--primary-dark); line-height: 1.2; display: flex; align-items: center; gap: 8px; }
+    .brand-logo { height: 60px; width: auto; object-fit: contain; }
+    .brand span { display: flex; flex-direction: column; }
+    .brand small { display: block; font-size: 12px; font-weight: 500; color: var(--muted); }
+    .nav-buttons { display: flex; gap: 8px; flex-wrap: wrap; }
+    main { max-width: 850px; margin: auto; padding-top: 10px; }
+    h1 { font-size: 24px; }
+    h2 { font-size: 17px; margin: 0 0 4px; color: var(--ink); }
+    .card {
+      background: var(--card); padding: 20px; margin: 16px 0;
+      border-radius: var(--radius); border: 1px solid var(--border);
+      box-shadow: 0 1px 3px rgba(16, 40, 28, .05), 0 10px 28px -14px rgba(16, 40, 28, .18);
+    }
+    label { display: block; margin: 14px 0 6px; font-weight: 600; font-size: 14px; color: #33413a; }
+    input, select, button {
+      font-family: inherit; width: 100%; padding: 11px 14px; font-size: 15px;
+      border: 1px solid #d6ded9; border-radius: 10px; background: #fbfdfc;
+      transition: border-color .15s, box-shadow .15s, transform .05s, background .15s;
+    }
+    input:focus, select:focus {
+      outline: none; border-color: var(--primary); background: #fff;
+      box-shadow: 0 0 0 3px rgba(22, 163, 74, .15);
+    }
+    button {
+      cursor: pointer; border: 0; background: var(--primary); color: #fff;
+      font-weight: 600; box-shadow: 0 2px 6px rgba(22, 163, 74, .28);
+    }
+    button:hover { background: var(--primary-dark); transform: translateY(-1px); }
+    button:active { transform: translateY(0); }
+    button.secondary {
+      background: #fff; color: var(--primary-dark);
+      border: 1px solid #cfe3d6; box-shadow: none;
+    }
+    button.secondary:hover { background: var(--primary-soft); }
+    .nav-btn { width: auto; padding: 8px 18px; font-size: 14px; border-radius: 999px; }
+    .row { display: grid; grid-template-columns: 1fr auto; gap: 10px; }
+    .row button { width: auto; padding-inline: 22px; }
+    .message { min-height: 22px; margin: 10px 0 0; font-size: 14px; }
+    .error { color: var(--danger); }
+    .success { color: var(--ok); }
+    .muted { color: var(--muted); font-size: 14px; }
+    .table-wrap {
+      overflow-x: auto; margin-top: 10px;
+      border: 1px solid var(--border); border-radius: 10px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th {
+      background: #f6faf7; color: #3c4a43; font-weight: 600;
+      text-align: left; padding: 11px 14px; white-space: nowrap;
+      border-bottom: 1px solid var(--border);
+    }
+    td { padding: 11px 14px; border-bottom: 1px solid #eef2ef; }
+    tbody tr { transition: background .12s; }
+    tbody tr:hover { background: #f7fbf8; }
+    tbody tr:last-child td { border-bottom: 0; }
+    .id-button {
+      width: auto; padding: 0; background: none; color: var(--primary);
+      font-weight: 600; font-size: inherit; box-shadow: none;
+    }
+    .id-button:hover { text-decoration: underline; background: none; transform: none; }
+    .action-buttons { display: flex; gap: 6px; }
+    .action-btn { width: auto; padding: 5px 12px; font-size: 12px; border-radius: 6px; }
+    .action-btn.edit { background: var(--primary); }
+    .action-btn.delete { background: var(--danger); }
+    .notification {
+      position: fixed; top: 20px; right: 20px;
+      padding: 14px 18px; border-radius: 12px;
+      background: #fff; box-shadow: 0 12px 32px rgba(0, 0, 0, .16);
+      z-index: 1000; font-weight: 500;
+      animation: slideIn .3s ease;
+    }
+    .notification.increase { border-left: 4px solid var(--ok); }
+    .notification.decrease { border-left: 4px solid var(--warn); }
+    .diff-pos { color: var(--ok); font-weight: 600; }
+    .diff-neg { color: var(--warn); font-weight: 600; }
+
+    .modal-overlay {
+      position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0, 0, 0, .5); z-index: 200;
+      display: none; align-items: center; justify-content: center;
+    }
+    .modal-overlay.open { display: flex; animation: fadeIn .16s ease; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+    .modal {
+      background: #fff; padding: 24px; border-radius: var(--radius);
+      width: 100%; max-width: 360px; box-shadow: 0 20px 50px rgba(0,0,0,.25);
+      animation: slideUp .2s ease;
+    }
+    @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+    .modal h3 { margin: 0 0 16px; font-size: 18px; color: var(--ink); }
+    .modal input {
+      width: 100%; padding: 11px 14px; font-size: 15px;
+      border: 1px solid #d6ded9; border-radius: 10px; background: #fbfdfc;
+      margin-bottom: 16px;
+    }
+    .modal input:focus {
+      outline: none; border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(22, 163, 74, .15);
+    }
+    .modal-buttons { display: flex; gap: 10px; justify-content: flex-end; }
+    .modal button {
+      width: auto; padding: 10px 20px; font-size: 14px;
+    }
+    .modal button.secondary { background: #fff; color: var(--muted); border: 1px solid #d6ded9; }
+    .modal button.secondary:hover { background: #f5f5f5; }
+
+    @keyframes slideIn {
+      from { transform: translateX(100%); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+    @media (max-width: 520px) {
+      body { padding: 0 12px 32px; }
+      .card { padding: 16px; }
+      .brand { font-size: 18px; }
+      .brand-logo { height: 48px; }
+    }
+  </style>
+</head>
+<body>
+<header class="app-header">
+  <div class="header-inner">
+    <div class="brand">
+      <img src="/logo.png" alt="SHAHNAZ AGRO" class="brand-logo" onerror="this.style.display='none'">
+    </div>
+    <div class="nav-buttons">
+      <button type="button" id="goDashboard" class="secondary nav-btn">ড্যাশবোর্ড</button>
+      <button type="button" id="goReport" class="secondary nav-btn">রিপোর্ট</button>
+    </div>
+  </div>
+</header>
+<main>
+
+  <section class="card">
+    <h2>গরুর ID যোগ করো</h2>
+    <div class="row">
+      <input id="newId" placeholder="যেমন: Cow-001" aria-label="নতুন গরুর ID">
+      <button id="addId" type="button">ID যোগ</button>
+    </div>
+    <p id="message" class="message" aria-live="polite"></p>
+  </section>
+
+  <section class="card">
+    <h2>নতুন ওজন লিখো</h2>
+    <form id="weightForm">
+      <label for="animalId">গরুর ID</label>
+      <select id="animalId" required>
+        <option value="">আগে একটি ID যোগ করো</option>
+      </select>
+
+      <label for="date">তারিখ</label>
+      <input id="date" type="date" required>
+
+      <label for="weight">ওজন (কেজি)</label>
+      <input id="weight" type="number" min="0.1" step="0.1"
+             placeholder="যেমন: 245.5" required>
+      <p id="weightDiff" class="muted" style="margin:6px 0 0"></p>
+
+      <button type="submit" style="margin-top:14px">ওজন সেভ করো</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>গরুর ওজনের ইতিহাস</h2>
+    <label for="historyId">ID বেছে নাও</label>
+    <select id="historyId">
+      <option value="">ID যোগ করলে এখানে দেখা যাবে</option>
+    </select>
+    <p id="latest" class="muted">একটি ID বেছে নাও।</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>তারিখ</th><th>ওজন (কেজি)</th><th>পার্থক্য</th></tr></thead>
+        <tbody id="historyRows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>সব গরু</h2>
+    <label for="searchId">সার্চ করো</label>
+    <input id="searchId" type="text" placeholder="ID লিখো...">
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>ID</th><th>সর্বশেষ ওজন</th><th>তারিখ</th><th>অ্যাকশন</th></tr></thead>
+        <tbody id="summaryRows"></tbody>
+      </table>
+    </div>
+    <p class="muted">ID-তে চাপ দিলে তার ওজনের ইতিহাস দেখা যাবে।</p>
+    <button id="backup" class="secondary" type="button">ডেটার ব্যাকআপ ডাউনলোড</button>
+  </section>
+</main>
+
+<div class="modal-overlay" id="editModal">
+  <div class="modal">
+    <h3>ID পরিবর্তন করো</h3>
+    <input id="editNewId" type="text" placeholder="নতুন ID লিখো...">
+    <div class="modal-buttons">
+      <button type="button" class="secondary" id="editCancel">বাতিল</button>
+      <button type="button" id="editConfirm">পরিবর্তন</button>
+    </div>
+  </div>
+</div>
+
+<script src="/datepicker.js"></script>
+<script>
+  const API_URL = 'https://br-soft-leaf-bdmz7l8d-goruapi.compute.c-8.us-east-2.aws.neon.tech';
+  const $ = id => document.getElementById(id);
+
+  let data = { animals: [], records: [] };
+
+  async function loadData() {
+    try {
+      const [animalsRes, summaryRes] = await Promise.all([
+        fetch(`${API_URL}/animals`),
+        fetch(`${API_URL}/summary`)
+      ]);
+      const animals = await animalsRes.json();
+      const summary = await summaryRes.json();
+
+      data.animals = animals.map(a => a.id);
+      data.records = [];
+
+      // Load all weight records
+      for (const animal of data.animals) {
+        const weightsRes = await fetch(`${API_URL}/animals/${animal}/weights`);
+        const weights = await weightsRes.json();
+        data.records.push(...weights.map(w => ({
+          id: animal,
+          weight: w.weight,
+          date: w.record_date,
+          savedAt: w.saved_at
+        })));
+      }
+      return true;
+    } catch (err) {
+      console.error('Failed to load data:', err);
+      showMessage('ডেটা লোড করা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করো।', true);
+      return false;
+    }
+  }
+
+  async function addAnimal(id) {
+    try {
+      const res = await fetch(`${API_URL}/animals`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id })
+      });
+      if (!res.ok) {
+        const err = await res.json();
+        if (err.error === 'ID already exists') {
+          return { success: false, error: 'এই ID আগে থেকেই আছে।' };
+        }
+        return { success: false, error: 'ID যোগ করা যায়নি।' };
+      }
+      return { success: true };
+    } catch (err) {
+      return { success: false, error: 'ডেটা সেভ করা যায়নি।' };
+    }
+  }
+
+  async function updateAnimalId(oldId, newId) {
+    try {
+      const res = await fetch(`${API_URL}/animals/${oldId}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ newId })
+      });
+      if (!res.ok) {
+        const err = await res.json();
+        if (err.error === 'New ID already exists') {
+          return { success: false, error: 'এই ID আগে থেকেই আছে।' };
+        }
+        return { success: false, error: 'ID পরিবর্তন করা যায়নি।' };
+      }
+      return { success: true };
+    } catch (err) {
+      return { success: false, error: 'ডেটা সেভ করা যায়নি।' };
+    }
+  }
+
+  async function deleteAnimalApi(id) {
+    try {
+      const res = await fetch(`${API_URL}/animals/${id}`, {
+        method: 'DELETE'
+      });
+      if (!res.ok) {
+        return { success: false, error: 'ডিলিট করা যায়নি।' };
+      }
+      return { success: true };
+    } catch (err) {
+      return { success: false, error: 'ডেটা সেভ করা যায়নি।' };
+    }
+  }
+
+  async function addWeightRecord(animalId, weight, date) {
+    try {
+      const res = await fetch(`${API_URL}/weights`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ animal_id: animalId, weight, record_date: date })
+      });
+      if (!res.ok) {
+        return { success: false, error: 'ওজন সেভ করা যায়নি।' };
+      }
+      return { success: true };
+    } catch (err) {
+      return { success: false, error: 'ডেটা সেভ করা যায়নি।' };
+    }
+  }
+
+  function showMessage(text, isError = false) {
+    $('message').textContent = text;
+    $('message').className = 'message ' + (isError ? 'error' : 'success');
+  }
+
+  function showNotification(text, type) {
+    const notification = document.createElement('div');
+    notification.className = 'notification ' + type;
+    notification.textContent = text;
+    document.body.appendChild(notification);
+
+    setTimeout(() => {
+      notification.style.opacity = '0';
+      notification.style.transform = 'translateX(100%)';
+      notification.style.transition = 'all 0.3s ease';
+      setTimeout(() => notification.remove(), 300);
+    }, 3000);
+  }
+
+  function latestRecord(id) {
+    return data.records
+      .filter(record => record.id === id)
+      .sort((a, b) => b.date.localeCompare(a.date) ||
+                      b.savedAt.localeCompare(a.savedAt))[0];
+  }
+
+  function formatDiff(diff) {
+    if (diff === null || diff === undefined) return '—';
+    const sign = diff > 0 ? '+' : '';
+    return sign + diff.toFixed(1);
+  }
+
+  function formatTime(iso) {
+    const d = new Date(iso);
+    if (isNaN(d)) return '';
+    const h = d.getHours();
+    const ampm = h >= 12 ? 'PM' : 'AM';
+    return (h % 12 || 12) + ':' + String(d.getMinutes()).padStart(2, '0') + ' ' + ampm;
+  }
+
+  function formatStamp(dateIso, savedAtIso) {
+    const datePart = (dateIso || '').slice(0, 10);
+    const t = formatTime(savedAtIso);
+    return t ? datePart + ' ' + t : datePart;
+  }
+
+  function updateWeightDiff() {
+    const el = $('weightDiff');
+    const id = $('animalId').value;
+    const weight = Number($('weight').value);
+    const prev = id ? latestRecord(id) : null;
+
+    if (!prev || !Number.isFinite(weight) || weight <= 0) {
+      el.textContent = prev
+        ? `শেষ ওজন: ${prev.weight} কেজি (${formatStamp(prev.date, prev.savedAt)})`
+        : '';
+      el.className = 'muted';
+      el.style.margin = '6px 0 0';
+      return;
+    }
+
+    const diff = weight - prev.weight;
+    el.textContent = `শেষ ওজন ${prev.weight} কেজি (${formatStamp(prev.date, prev.savedAt)}) থেকে ` +
+      (diff > 0 ? `${formatDiff(diff)} কেজি বেশি` :
+       diff < 0 ? `${formatDiff(diff)} কেজি কম` : 'একই');
+    el.className = diff > 0 ? 'diff-pos' : diff < 0 ? 'diff-neg' : 'muted';
+    el.style.margin = '6px 0 0';
+  }
+
+  function render() {
+    const selected = $('historyId').value || $('animalId').value;
+    const ids = [...data.animals].sort((a, b) => a.localeCompare(b));
+
+    $('animalId').replaceChildren(new Option(
+      ids.length ? 'ID বেছে নাও' : 'আগে একটি ID যোগ করো', ''
+    ));
+    $('historyId').replaceChildren(new Option(
+      ids.length ? 'ID বেছে নাও' : 'কোনো ID নেই', ''
+    ));
+
+    ids.forEach(id => {
+      $('animalId').add(new Option(id, id));
+      $('historyId').add(new Option(id, id));
+    });
+
+    if (ids.includes(selected)) {
+      $('animalId').value = selected;
+      $('historyId').value = selected;
+    }
+
+    renderHistory();
+    renderSummary();
+    updateWeightDiff();
+  }
+
+  function renderHistory() {
+    const id = $('historyId').value || $('animalId').value;
+    const rows = data.records
+      .filter(record => record.id === id)
+      .sort((a, b) => b.date.localeCompare(a.date) ||
+                      b.savedAt.localeCompare(a.savedAt));
+
+    const latest = rows[0];
+    $('latest').textContent = latest
+      ? 'সর্বশেষ ওজন: ' + latest.weight + ' কেজি — ' + formatStamp(latest.date, latest.savedAt)
+      : (id ? 'এই ID-র কোনো ওজনের রেকর্ড নেই।' : 'একটি ID বেছে নাও।');
+
+    const body = $('historyRows');
+    body.replaceChildren();
+
+    rows.forEach((record, index) => {
+      const older = rows[index + 1];
+      const diff = older ? record.weight - older.weight : null;
+      const tr = document.createElement('tr');
+      const dateCell = document.createElement('td');
+      const weightCell = document.createElement('td');
+      const diffCell = document.createElement('td');
+      dateCell.textContent = formatStamp(record.date, record.savedAt);
+      weightCell.textContent = record.weight;
+      diffCell.textContent = formatDiff(diff);
+      if (diff !== null && diff !== 0) {
+        diffCell.className = diff > 0 ? 'diff-pos' : 'diff-neg';
+      }
+      tr.append(dateCell, weightCell, diffCell);
+      body.appendChild(tr);
+    });
+  }
+
+  function renderSummary() {
+    const body = $('summaryRows');
+    body.replaceChildren();
+
+    const searchTerm = $('searchId').value.trim().toLowerCase();
+    const filteredIds = [...data.animals]
+      .sort((a, b) => a.localeCompare(b))
+      .filter(id => id.toLowerCase().includes(searchTerm));
+
+    filteredIds.forEach(id => {
+      const record = latestRecord(id);
+      const tr = document.createElement('tr');
+      const idCell = document.createElement('td');
+      const weightCell = document.createElement('td');
+      const dateCell = document.createElement('td');
+      const actionCell = document.createElement('td');
+      const choose = document.createElement('button');
+      const editBtn = document.createElement('button');
+      const deleteBtn = document.createElement('button');
+
+      choose.type = 'button';
+      choose.className = 'id-button';
+      choose.textContent = id;
+      choose.addEventListener('click', () => {
+        $('historyId').value = id;
+        $('animalId').value = id;
+        renderHistory();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      editBtn.type = 'button';
+      editBtn.className = 'action-btn edit';
+      editBtn.textContent = 'Edit';
+      editBtn.addEventListener('click', () => editAnimal(id));
+
+      deleteBtn.type = 'button';
+      deleteBtn.className = 'action-btn delete';
+      deleteBtn.textContent = 'Delete';
+      deleteBtn.addEventListener('click', () => deleteAnimal(id));
+
+      const actionDiv = document.createElement('div');
+      actionDiv.className = 'action-buttons';
+      actionDiv.append(editBtn, deleteBtn);
+
+      idCell.appendChild(choose);
+      weightCell.textContent = record ? record.weight + ' kg' : '—';
+      dateCell.textContent = record ? formatStamp(record.date, record.savedAt) : '—';
+      actionCell.appendChild(actionDiv);
+      tr.append(idCell, weightCell, dateCell, actionCell);
+      body.appendChild(tr);
+    });
+  }
+
+  function todayLocal() {
+    const now = new Date();
+    return now.getFullYear() + '-' +
+      String(now.getMonth() + 1).padStart(2, '0') + '-' +
+      String(now.getDate()).padStart(2, '0');
+  }
+
+    let editingId = null;
+
+  function openEditModal(oldId) {
+    editingId = oldId;
+    $('editNewId').value = oldId;
+    $('editModal').classList.add('open');
+    $('editNewId').focus();
+  }
+
+  function closeEditModal() {
+    $('editModal').classList.remove('open');
+    editingId = null;
+  }
+
+  $('editCancel').addEventListener('click', closeEditModal);
+  $('editModal').addEventListener('click', e => {
+    if (e.target === $('editModal')) closeEditModal();
+  });
+
+  $('editConfirm').addEventListener('click', async () => {
+    const newId = $('editNewId').value.trim();
+    if (!newId || newId === editingId) {
+      closeEditModal();
+      return;
+    }
+    if (data.animals.includes(newId)) {
+      showMessage('এই ID আগে থেকেই আছে।', true);
+      return;
+    }
+    const result = await updateAnimalId(editingId, newId);
+    if (!result.success) {
+      showMessage(result.error, true);
+      return;
+    }
+    closeEditModal();
+    await loadData();
+    render();
+    showMessage('ID পরিবর্তন হয়েছে।');
+  });
+
+  async function editAnimal(oldId) {
+    openEditModal(oldId);
+  }
+
+  async function deleteAnimal(id) {
+    if (!confirm(`${id} ID ডিলিট করতে চান? এর সব ওজনের রেকর্ডও ডিলিট হবে।`)) {
+      return;
+    }
+
+    const result = await deleteAnimalApi(id);
+    if (!result.success) {
+      return showMessage(result.error, true);
+    }
+
+    await loadData();
+    render();
+    showMessage('ID ডিলিট হয়েছে।');
+  }
+
+  $('date').value = todayLocal();
+  attachDatePicker($('date'));
+
+  $('addId').addEventListener('click', async () => {
+    const id = $('newId').value.trim();
+    if (!id) return showMessage('একটি ID লিখো।', true);
+
+    if (data.animals.includes(id)) {
+      $('animalId').value = id;
+      $('historyId').value = id;
+      return showMessage('এই ID আগে থেকেই আছে।', true);
+    }
+
+    const result = await addAnimal(id);
+    if (!result.success) {
+      return showMessage(result.error, true);
+    }
+
+    $('newId').value = '';
+    await loadData();
+    render();
+    $('animalId').value = id;
+    $('historyId').value = id;
+    renderHistory();
+    showMessage('ID যোগ হয়েছে।');
+  });
+
+  $('weightForm').addEventListener('submit', async event => {
+    event.preventDefault();
+
+    const id = $('animalId').value;
+    const date = $('date').value;
+    const weight = Number($('weight').value);
+
+if (!id) return showMessage('গরুর ID বেছে নাও।', true);
+    if (!date) return showMessage('তারিখ দাও।', true);
+    if (!Number.isFinite(weight) || weight <= 0) {
+      return showMessage('সঠিক ওজন লিখো।', true);
+    }
+
+    const previousRecord = latestRecord(id);
+    const previousWeight = previousRecord ? previousRecord.weight : null;
+
+    const result = await addWeightRecord(id, weight, date);
+    if (!result.success) {
+      return showMessage(result.error, true);
+    }
+
+    $('historyId').value = id;
+    $('weight').value = '';
+    await loadData();
+    render();
+    showMessage('ওজন সেভ হয়েছে।');
+
+    if (previousWeight !== null) {
+      const diff = weight - previousWeight;
+      if (diff > 0) {
+        showNotification(`${id}: ওজন বেড়েছে ${diff.toFixed(1)} কেজি`, 'increase');
+      } else if (diff < 0) {
+        showNotification(`${id}: ওজন কমেছে ${Math.abs(diff).toFixed(1)} কেজি`, 'decrease');
+      }
+    }
+  });
+
+  $('animalId').addEventListener('change', () => {
+    $('historyId').value = $('animalId').value;
+    renderHistory();
+    updateWeightDiff();
+  });
+
+  $('historyId').addEventListener('change', () => {
+    $('animalId').value = $('historyId').value;
+    renderHistory();
+  });
+
+  $('searchId').addEventListener('input', renderSummary);
+
+  $('goDashboard').addEventListener('click', () => {
+    window.location.href = '/dashboard.html';
+  });
+
+  $('goReport').addEventListener('click', () => {
+    window.location.href = '/report.html';
+  });
+
+  $('weight').addEventListener('input', updateWeightDiff);
+
+  $('backup').addEventListener('click', () => {
+    const escapeXml = v => String(v).replace(/[<>&'"]/g,
+      c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;' }[c]));
+    const cell = (v, type) =>
+      `<Cell><Data ss:Type="${type || 'String'}">${escapeXml(v)}</Data></Cell>`;
+    const row = cells => `<Row>${cells.join('')}</Row>`;
+    const header = labels => row(labels.map(l => cell(l)));
+
+    const recordRows = [];
+    [...data.animals].sort((a, b) => a.localeCompare(b)).forEach(id => {
+      const recs = data.records
+        .filter(r => r.id === id)
+        .sort((a, b) => a.date.localeCompare(b.date) || a.savedAt.localeCompare(b.savedAt));
+      recs.forEach((r, i) => {
+        recordRows.push(row([
+          cell(id), cell(r.date.slice(0, 10)), cell(r.weight, 'Number'),
+          i > 0 ? cell((r.weight - recs[i - 1].weight).toFixed(1), 'Number') : cell('')
+        ]));
+      });
+    });
+
+    const summaryRows = [...data.animals].sort((a, b) => a.localeCompare(b)).map(id => {
+      const rec = latestRecord(id);
+      return row([
+        cell(id),
+        rec ? cell(rec.weight, 'Number') : cell(''),
+        rec ? cell(rec.date.slice(0, 10)) : cell('')
+      ]);
+    });
+
+    const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<?mso-application progid="Excel.Sheet"?>
+<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"
+ xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
+<Worksheet ss:Name="সব রেকর্ড"><Table>
+${header(['ID', 'তারিখ', 'ওজন (কেজি)', 'পার্থক্য (কেজি)'])}
+${recordRows.join('\n')}
+</Table></Worksheet>
+<Worksheet ss:Name="সর্বশেষ ওজন"><Table>
+${header(['ID', 'সর্বশেষ ওজন (কেজি)', 'তারিখ'])}
+${summaryRows.join('\n')}
+</Table></Worksheet>
+</Workbook>`;
+
+    const file = new Blob(['\uFEFF' + xml], { type: 'application/vnd.ms-excel' });
+
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(file);
+    link.download = 'goru-ojon-backup.xls';
+    link.click();
+    URL.revokeObjectURL(link.href);
+  });
+
+  (async () => {
+    await loadData();
+    render();
+  })();
+
+  // Register Service Worker
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/sw.js')
+      .then(reg => console.log('Service Worker registered'))
+      .catch(err => console.log('Service Worker registration failed', err));
+  }
+</script>
+</body>
+</html>

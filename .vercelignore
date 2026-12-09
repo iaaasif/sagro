@@ -1,0 +1,9 @@
+# Vercel ignore list
+src/
+node_modules/
+.env.local
+neon.ts
+package.json
+package-lock.json
+tsconfig.json
+generate-icons.html

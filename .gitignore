@@ -1,0 +1,15 @@
+# Backend files
+src/
+neon.ts
+.env.local
+package.json
+package-lock.json
+tsconfig.json
+node_modules/
+
+# Utility
+generate-icons.html
+
+# OS
+.DS_Store
+Thumbs.db
