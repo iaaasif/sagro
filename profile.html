@@ -128,6 +128,22 @@
     <p class="error" id="passwordError"></p>
     <p class="success" id="passwordSuccess"></p>
   </section>
+
+  <section class="card" id="createUserSection" style="display: none;">
+    <h2>Create User (Admin Only)</h2>
+    <label>Phone Number</label>
+    <input id="newUserPhone" type="tel" placeholder="+8801XXXXXXXXX">
+    <label>Password</label>
+    <input id="newUserPassword" type="password" placeholder="Password">
+    <label>Role</label>
+    <select id="newUserRole">
+      <option value="manager">Manager</option>
+      <option value="admin">Admin</option>
+    </select>
+    <button id="createUserBtn">Create User</button>
+    <p class="error" id="createUserError"></p>
+    <p class="success" id="createUserSuccess"></p>
+  </section>
 </main>
 
 <script>
@@ -164,6 +180,11 @@
   document.getElementById('userPhone').textContent = user.phone || '—';
   document.getElementById('userRole').textContent = user.role === 'admin' ? 'Admin' : 'Manager';
   document.getElementById('avatarPreview').textContent = (user.name || 'U').charAt(0).toUpperCase();
+
+  // Show create user section for admin only
+  if (user.role === 'admin') {
+    document.getElementById('createUserSection').style.display = 'block';
+  }
 
   // Change password
   document.getElementById('changePasswordBtn').addEventListener('click', () => {
@@ -202,6 +223,39 @@
     document.getElementById('currentPassword').value = '';
     document.getElementById('newPassword').value = '';
     document.getElementById('confirmPassword').value = '';
+  });
+
+  // Create user (Admin only)
+  document.getElementById('createUserBtn').addEventListener('click', () => {
+    const phone = document.getElementById('newUserPhone').value.trim();
+    const password = document.getElementById('newUserPassword').value;
+    const role = document.getElementById('newUserRole').value;
+    const error = document.getElementById('createUserError');
+    const success = document.getElementById('createUserSuccess');
+    error.textContent = '';
+    success.textContent = '';
+
+    if (!phone || !password) {
+      error.textContent = 'Phone এবং password দাও।';
+      return;
+    }
+    if (password.length < 6) {
+      error.textContent = 'Password কমপতে ৬ অক্ষর হতে হবে।';
+      return;
+    }
+
+    const users = getUsers();
+    if (users[phone]) {
+      error.textContent = 'এই phone number ইতিমধ্যেই আছে।';
+      return;
+    }
+
+    const passwordHash = hash(password);
+    users[phone] = { hash: passwordHash, name: 'User', role };
+    saveUsers(users);
+    success.textContent = 'User created successfully!';
+    document.getElementById('newUserPhone').value = '';
+    document.getElementById('newUserPassword').value = '';
   });
 </script>
 </body>
