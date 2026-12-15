@@ -304,6 +304,9 @@
     window.location.href = '/login.html';
   }
 
+  const API_URL = 'https://br-soft-leaf-bdmz7l8d-goruapi.compute.c-8.us-east-2.aws.neon.tech';
+  const $ = id => document.getElementById(id);
+
   // Profile dropdown
   const user = JSON.parse(localStorage.getItem('currentUser') || '{}');
   if (user.name) {
@@ -329,9 +332,6 @@
     e.preventDefault();
     logout();
   });
-
-  const API_URL = 'https://br-soft-leaf-bdmz7l8d-goruapi.compute.c-8.us-east-2.aws.neon.tech';
-  const $ = id => document.getElementById(id);
 
   let data = { animals: [], records: [] };
 
