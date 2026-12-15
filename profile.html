@@ -64,7 +64,7 @@
     }
     button:hover { background: var(--primary-dark); }
     button.secondary { background: #fff; color: var(--muted); border: 1px solid #d6ded9; }
-    button.secondary:hover { background: var(--f5f5f5; }
+    button.secondary:hover { background: var(--f5f5f5); }
     .info-row { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--border); }
     .info-label { color: var(--muted); font-size: 14px; }
     .info-value { font-weight: 600; font-size: 15px; }
@@ -166,7 +166,7 @@
   document.getElementById('avatarPreview').textContent = (user.name || 'U').charAt(0).toUpperCase();
 
   // Change password
-  document.getElementById('changePassword').addEventListener('click', () => {
+  document.getElementById('changePasswordBtn').addEventListener('click', () => {
     const current = document.getElementById('currentPassword').value;
     const newPass = document.getElementById('newPassword').value;
     const confirm = document.getElementById('confirmPassword').value;
