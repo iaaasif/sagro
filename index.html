@@ -609,6 +609,11 @@
       actionDiv.className = 'action-buttons';
       actionDiv.append(editBtn, deleteBtn);
 
+      // Hide delete button for Manager
+      if (user.role !== 'admin') {
+        deleteBtn.style.display = 'none';
+      }
+
       idCell.appendChild(choose);
       weightCell.textContent = record ? record.weight + ' kg' : '—';
       dateCell.textContent = record ? formatStamp(record.date, record.savedAt) : '—';
