@@ -137,6 +137,7 @@
     .action-btn { width: auto; padding: 5px 12px; font-size: 12px; border-radius: 6px; }
     .action-btn.edit { background: var(--primary); }
     .action-btn.delete { background: var(--danger); }
+    .action-btn.delete.hidden { display: none !important; }
     .notification {
       position: fixed; top: 20px; right: 20px;
       padding: 14px 18px; border-radius: 12px;
@@ -609,9 +610,9 @@
       actionDiv.className = 'action-buttons';
       actionDiv.append(editBtn, deleteBtn);
 
-      // Hide delete button for Manager
+      // Hide delete button for Manager - strict check
       const currentUser = JSON.parse(localStorage.getItem('currentUser') || '{}');
-      if (currentUser.role !== 'admin') {
+      if (!currentUser.role || currentUser.role !== 'admin') {
         deleteBtn.style.display = 'none';
       }
 
