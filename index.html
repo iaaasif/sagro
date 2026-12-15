@@ -610,7 +610,8 @@
       actionDiv.append(editBtn, deleteBtn);
 
       // Hide delete button for Manager
-      if (user.role !== 'admin') {
+      const currentUser = JSON.parse(localStorage.getItem('currentUser') || '{}');
+      if (currentUser.role !== 'admin') {
         deleteBtn.style.display = 'none';
       }
 
